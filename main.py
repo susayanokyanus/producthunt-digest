@@ -843,7 +843,13 @@ def send_telegram_message(bot_token: str, chat_id: str, text: str) -> None:
             "disable_web_page_preview": True,
         }
         response = requests.post(url, data=payload, timeout=20)
-        response.raise_for_status()
+        if not response.ok:
+            # Telegram'ın açıklamasını göster (ör. "chat not found"); URL'de token olduğu için onu yazma.
+            try:
+                description = response.json().get("description", "")
+            except ValueError:
+                description = response.text[:200]
+            raise RuntimeError(f"Telegram mesajı gönderilemedi (HTTP {response.status_code}): {description}")
 
 
 def build_warning_message() -> Optional[str]:
