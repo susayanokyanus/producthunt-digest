@@ -1,0 +1,58 @@
+name: Product Hunt Digest
+
+on:
+  schedule:
+    # 5 günde bir, Türkiye saati 09:00 (UTC+3) => UTC 06:00
+    - cron: "0 6 */5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write  # seen_products.json'u geri commit etmek için
+  actions: write  # keepalive: zamanlanmış workflow'un 60 gün sonra kapanmasını önler
+
+concurrency:
+  group: producthunt-digest
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        run: python main.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          INTEREST_PROFILE: ${{ secrets.INTEREST_PROFILE }}
+          PRODUCTHUNT_TOKEN: ${{ secrets.PRODUCTHUNT_TOKEN }}
+
+      - name: Save sent products (avoid repeats)
+        run: |
+          if [ -n "$(git status --porcelain seen_products.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add seen_products.json
+            git commit -m "chore: update sent products list"
+            git push
+          fi
+
+      - name: Keepalive (prevent auto-disable after 60 days)
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

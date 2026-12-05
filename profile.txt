@@ -1,0 +1,9 @@
+# İlgi profili: Gemini Product Hunt ürünlerini bu metne göre puanlar ve fikirleri buna göre yazar.
+# '#' ile başlayan satırlar dikkate alınmaz. Dilediğin gibi düzenle.
+# Gizli tutmak istersen bu dosyayı boş bırakıp INTEREST_PROFILE adlı bir Actions secret'ı kullanabilirsin.
+
+- Python ile otomasyon, botlar ve küçük araçlar geliştiriyorum (Telegram botu, GitHub Actions).
+- Yapay zeka / LLM uygulamaları, ajanlar ve bunları günlük işlere uygulamak ilgimi çekiyor.
+- Yatırım, finans ve piyasa verisi analizi için kullanılabilecek araçlar ilgimi çekiyor.
+- Hemen deneyebileceğim, kurulumu kolay, pratik projeleri tercih ederim.
+- Çok niş altyapı, oyun motoru veya düşük seviye sistem projeleri daha az ilgimi çeker.
